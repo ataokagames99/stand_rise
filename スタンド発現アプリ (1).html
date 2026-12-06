@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ja" data-theme-auto>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>スタンド発現アプリ</title>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f2ff;--ink:#15122e;--sub:#5a5680;--card:#fff;--line:#15122e;--h:268;--ac:hsl(var(--h) 80% 48%);--acs:hsl(var(--h) 80% 48% / .14);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15122e;--ink:#f4f2ff;--sub:#a9a5d6;--card:#1f1b43;--line:#f4f2ff;--ac:hsl(var(--h) 90% 66%);--acs:hsl(var(--h) 90% 66% / .18);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15122e;--ink:#f4f2ff;--sub:#a9a5d6;--card:#1f1b43;--line:#f4f2ff;--ac:hsl(var(--h) 90% 66%);--acs:hsl(var(--h) 90% 66% / .18);color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.8 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+background-image:radial-gradient(var(--acs) 1.4px,transparent 1.6px);background-size:14px 14px}
+main{max-width:720px;margin:0 auto;padding:32px 20px 64px}
+h1{font:400 clamp(2rem,8.5vw,3.6rem)/1.15 "Dela Gothic One","Zen Kaku Gothic New",sans-serif;margin:8px 0 12px;letter-spacing:.02em}
+.lead{color:var(--sub);margin:0 0 24px;max-width:34em}
+.input{display:flex;gap:8px;border:3px solid var(--line);background:var(--card);padding:8px;box-shadow:6px 6px 0 var(--ac)}
+.input span{align-self:center;padding-left:8px;font-weight:700;color:var(--sub)}
+input{flex:1;min-width:0;border:0;background:transparent;color:inherit;font:700 1.1rem "Zen Kaku Gothic New",sans-serif;padding:10px 4px;outline:none}
+button{border:0;background:var(--ink);color:var(--bg);font:700 1rem "Zen Kaku Gothic New",sans-serif;padding:10px 18px;cursor:pointer}
+button:hover{background:var(--ac);color:#fff}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.err{min-height:1.8em;color:#d1295a;font-weight:700;margin:8px 0 0}
+#out[hidden]{display:none}
+#out{margin-top:24px}
+.hero{display:grid;gap:20px;grid-template-columns:minmax(0,280px) 1fr;align-items:center;border:3px solid var(--line);background:var(--card);padding:20px;position:relative;overflow:hidden}
+.hero svg{width:100%;height:auto;display:block}
+.sfx{position:absolute;right:-6px;top:-14px;font:400 5rem/1 "Dela Gothic One",sans-serif;color:var(--acs);writing-mode:vertical-rl;pointer-events:none;user-select:none}
+.owner{margin:0;color:var(--sub);font-weight:700}
+.name{font:400 clamp(1.7rem,7vw,2.5rem)/1.25 "Dela Gothic One","Zen Kaku Gothic New",sans-serif;margin:4px 0 10px;overflow-wrap:anywhere}
+.tag{display:inline-block;background:var(--ac);color:#fff;font-weight:700;padding:2px 12px}
+.row{display:grid;gap:20px;grid-template-columns:1fr 1fr;margin-top:20px}
+.box{border:3px solid var(--line);background:var(--card);padding:16px 20px}
+.box h2{font:400 1.2rem "Dela Gothic One","Zen Kaku Gothic New",sans-serif;margin:0 0 8px}
+.box p{margin:0}
+.stats{display:grid;grid-template-columns:auto auto;gap:2px 20px;margin:0;justify-content:space-between}
+.stats dt{font-weight:700}.stats dd{margin:0;font:400 1.3rem/1.5 "Dela Gothic One",sans-serif;color:var(--ac);text-align:right}
+.radar text{fill:var(--ink);font:700 11px "Zen Kaku Gothic New",sans-serif}
+.wide{grid-column:1/-1}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.actions a{background:var(--ac);color:#fff;font-weight:700;text-decoration:none;padding:10px 18px}
+.actions button{background:transparent;color:var(--ink);border:3px solid var(--line)}
+.actions button:hover{background:var(--ink);color:var(--bg)}
+.note{color:var(--sub);font-size:.85rem;margin-top:24px}
+.rar{display:inline-block;font-weight:700;border:2px solid var(--ac);color:var(--ac);padding:0 10px;margin-right:6px}
+.rar[data-r="レア"]{background:var(--acs)}
+.rar[data-r="超レア"]{background:var(--ac);color:#000;box-shadow:0 0 18px var(--ac)}
+.rar[data-r="大ハズレ"]{border-style:dashed;color:var(--sub);border-color:var(--sub)}
+#hist{margin-top:20px}#hist h2{font:400 1.1rem "Dela Gothic One","Zen Kaku Gothic New",sans-serif;margin:0 0 8px}
+.chips{display:grid;gap:8px}
+.chip{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);padding:8px 12px}
+.chip small{color:var(--sub);white-space:nowrap}
+.chip[aria-pressed="true"]{border-color:var(--ac);box-shadow:4px 4px 0 var(--ac)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:620px){.hero,.row{grid-template-columns:1fr}.hero svg{max-width:260px;margin:0 auto}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}#gogo .big{animation:none}}
+:root:root:root{--bg:#000;--ink:#fff;--sub:#b8b8c8;--card:#0c0c10;--line:#fff;--ac:hsl(var(--h) 90% 62%);--acs:hsl(var(--h) 90% 62% / .14);color-scheme:dark}
+#gogo{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;cursor:pointer;overflow:hidden}
+#gogo[hidden]{display:none}
+#gogo .big{font:400 clamp(2.2rem,12vw,6rem)/1.2 "Dela Gothic One","Zen Kaku Gothic New",sans-serif;color:#fff;text-shadow:0 0 28px var(--ac);animation:shake .12s infinite;min-height:1.2em}
+#gogo .who{color:var(--ac);font-weight:700;margin-top:16px;overflow-wrap:anywhere}
+#gogo .skip{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom,0px));color:var(--sub);font-size:.85rem}
+@keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(-3px,2px)}50%{transform:translate(2px,-3px)}75%{transform:translate(3px,3px)}100%{transform:translate(0,0)}}
+</style>
+</head>
+<body>
+<main>
+<h1>スタンド発現アプリ</h1>
+<p class="lead">XのIDを入力すると、矢の力でそのIDだけに宿るオリジナルのスタンドが発現しますッ！</p>
+<div class="input" role="group" aria-label="XのIDを入力">
+<span aria-hidden="true">@</span>
+<input id="id" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="16" placeholder="your_x_id" aria-label="XのID">
+<button id="go" type="button">発現させる</button>
+</div>
+<p class="err" id="err" role="alert"></p>
+
+<section id="out" hidden></section>
+<section id="hist"></section>
+<p class="note">発現できるのは1日3回まで（日本時間の0時に回復）。入力したIDからXのアカウント情報を取得することはありません。</p>
+</main>
+
+<div id="gogo" hidden aria-live="polite"><div class="big">ゴ</div><div class="who"></div><div class="skip">タップでスキップ</div></div>
+<script>
+const $=s=>document.querySelector(s);
+function xmur3(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^=h>>>16)>>>0}}
+function rng(s){const n=xmur3(s);let a=n(),b=n(),c=n(),d=n();
+const f=()=>{let t=(a+b|0)+d|0;d=d+1|0;a=b^b>>>9;b=c+(c<<3)|0;c=c<<21|c>>>11;c=c+t|0;return(t>>>0)/4294967296};
+for(let i=0;i<15;i++)f();return f}
+
+const A1=["ベルベット","ミッドナイト","ハロウ","パラドクス","クリスタル","ネオン","ラスト","サイレント","エクリプス","スカーレット","アンバー","ヴァイオレット","ペイル","ブラック","ゴールデン","ファントム"];
+const A2=["ラビリンス","エコー","ガーデン","ノクターン","リフレイン","メモリー","タイドプール","プリズム","ランタン","ワルツ","ミラージュ","ヴォイド","ソナー","カーニバル","ロスト","トリック"];
+const TYPES=[
+["近距離パワー型","射程は短いが、本体のすぐそばで力を発揮する。"],
+["遠隔操作型","本体から離れて行動でき、遠くの状況を探ることができる。"],
+["自動操縦型","本体の意思と関係なく、決められた条件で勝手に動く。"],
+["装備型","本体が身に着ける道具として現れ、持ち主と一体で戦う。"],
+["群体型","小さな無数の個体が集まって動く。一体ごとの力は弱い。"],
+["現象型","形を持たず、場所そのものを変えてしまう。"]];
+const BODY=["細身の人型","獣のような四足歩行","鳥に似た翼のある姿","甲冑をまとった大柄の人型","仮面だけが宙に浮かぶ姿","小さな人形のような姿","幾何学的な多面体の姿","影のように輪郭が揺れる姿"];
+const FEAT=["両腕に歯車が埋め込まれている","背中から長いリボン状の触手が伸びている","目の位置に小さな時計が光っている","肩に結晶のような突起が並んでいる","声に合わせて体の模様が変わる","足元から常に淡い霧が出ている","胸の中央に鍵穴のような穴がある","頭部が鏡のように周囲を映している"];
+const COL=["群青と銀","深紅と黒","琥珀色と白","若草色と藍","菫色と金","墨色と水色","桃色と灰色","翡翠色と赤"];
+const TRIG=["本体が相手の名前を呼ぶと、その相手の","スタンドの拳が触れたものの","本体から半径{n}mに入った者の","スタンドが三回まばたきをすると、周囲の","本体が指を鳴らした瞬間、視界に入るものの"];
+const EFF=["直前の三秒間を巻き戻す","影を実体化させて動きを縛る","音をひとつだけ封じる","次に発する言葉を必ず本音にする","重さを半分にする","時計の針を一目盛りだけ遅らせる","色をすべて奪い、白黒にする","嘘をついた痕跡を紙の裏に浮かび上がらせる","ずっと探していた落とし物の場所を知らせる","足跡を残さなくさせる"];
+const WEAK=["一日に三回までしか使えない","本体が空腹だと発動しない","雨の日は射程が半分になる","同じ相手には二度効かない","使うたびに本体が小さな物をひとつ失くす","本体が目を閉じている間は発動しない","発動中は本体が瞬きできない","本体が嘘をつくと効果が消える"];
+const ST=["破壊力","スピード","射程距離","持続力","精密動作性","成長性"];
+const RK=["E","D","C","B","A"];
+const FUN=[["🐼","笹を片手に持った、堂々としたパンダ"],["👴","くたびれたスーツ姿の、無口なおじさん"],["🐧","腕を組んで立つ、やけに落ち着いたペンギン"],["🦫","常に水辺を探している、のんびりしたカピバラ"],["🐦","一歩も動かず獲物を待つ、ハシビロコウ"],["🦥","動きは遅いが、決して焦らないナマケモノ"],["🍚","湯気を立てている、存在感のある炊飯器"],["🥫","夜中でも煌々と光る、自動販売機"],["🐕","リードを自分でくわえて待っている柴犬"],["🐈","常に窓の外を見ている、気難しそうな猫"],["🧓","早朝の釣り場にいそうな、日焼けしたおじいさん"],["🐻","冬眠前で少し丸くなった熊"],["🦆","子ガモを整列させて歩く親ガモ"],["🐢","甲羅に年季が入った、物知りそうな亀"],["🍙","ラップに包まれた、大きめのおにぎり"],["☂️","骨が一本だけ曲がった、頼れる傘"],["🪑","座り心地が抜群の、事務用の椅子"],["🦉","夜になると急に頼もしくなるフクロウ"],["🐑","数えるたびに増えていく羊の群れ"],["🧑‍💼","定時で帰ろうとしている、頼れる係長"],["🍜","湯気の向こうに揺れる、立ち食いそば屋の暖簾"]];
+const WEAK2=["朝のうちは射程が10cmになる","Wi-Fiが弱い場所では像がぼやける","本体が靴下を片方だけ履いていると力が出ない","月曜日は動きが一割ほど鈍い","スマホの充電が20%を切ると像が小さくなる","本体が満腹になると、像も眠そうになる","エレベーターの中では遠慮して出てこない","本体が笑ってしまうと、いったん引っ込む","炭酸飲料の開く音が聞こえると集中が切れる","本体の肩がこっていると、像も肩がこる","傘を忘れた日は、いつもの半分の力しか出ない","本体が自分の名前を噛むと、仕切り直しになる","レジ待ちの列では、なぜか出現が遅れる","充電ケーブルを探している間は、像が手伝ってくれない"];
+const QUOTE=["「その件は、持ち帰って検討する」","「想定の範囲内だ」","「念のため、もう一度確認する」","「すまない、少し席を外す」","「今日はもう、定時だ」","「お言葉ですが、それは私の担当ではない」","「承知した。ただし、明日の朝までだ」","「お箸は、おつけしますか」","「ちょっと、お時間いいですか」","「まあ、お茶でもどうだ」","「安心しろ。領収書はちゃんと取ってある」","「この距離なら問題ない。たぶん」"];
+
+function make(id,seed){
+  const r=rng(seed),pk=a=>a[Math.floor(r()*a.length)];
+  const hue=Math.floor(r()*360);
+  const name=pk(A1)+"・"+pk(A2);
+  const type=pk(TYPES);
+  const v=ST.map(()=>Math.floor(r()*5)+1);
+  if(!v.includes(5))v[Math.floor(r()*6)]=5;
+  if(r()<.4)v[Math.floor(r()*6)]=1;
+  const inf=r()<.05;
+  const disp=v.map((x,i)=>i===5&&inf?"∞":RK[x-1]);
+  if(inf)v[5]=5;
+  const trig=pk(TRIG).replace("{n}",Math.floor(r()*18)+2);
+  const ability=trig+(trig.endsWith("の")?"":"")+pk(EFF)+"。ただし、"+pk(WEAK)+"。";
+  const look=pk(BODY)+"。"+pk(FEAT)+"。全身は"+pk(COL)+"を基調としている。";
+  // emblem points
+  const pts=[];const n=6+Math.floor(r()*3);
+  for(let i=0;i<n;i++){pts.push([14+r()*90,36+i*(228/(n-1))+(r()-.5)*14])}
+  const eye=[22+r()*14,108+r()*30,10+r()*12];
+  const rays=14+Math.floor(r()*10);
+  const fun=r()<.25?pk(FUN):null;
+  const sum=v.reduce((a,b)=>a+b,0),sc=(fun?2:0)+(inf?3:0)+(sum>=22?2:sum>=19?1:0);
+  const rar=sc>=4?"超レア":sc>=2?"レア":sum<=12?"大ハズレ":"ノーマル";
+  const weak=pk(WEAK2),quote=pk(QUOTE);
+  const note=/\d/.test(id)?"IDに数字を含むため、記録や数字にこだわる本体。":/_/.test(id)?"IDにアンダースコアを含むため、間（ま）を大切にする本体。":id.length<=4?"IDが短いため、無駄を嫌う本体。":id.length>=13?"IDが長いため、慎重で準備を怠らない本体。":"IDが素直なため、まっすぐな本体。";
+  return{id,hue,name,type,v,disp,ability,look:fun?"見た目は、"+fun[1]+"。本人（スタンド）は至って真剣である。":look,fun,weak,quote,note,rar,pts,eye,rays};
+}
+
+function emblem(s){
+  let rayS="";const R=220;
+  for(let i=0;i<s.rays;i+=2){const a1=i/s.rays*Math.PI*2,a2=(i+1)/s.rays*Math.PI*2;
+    rayS+=`<path d="M150 150L${150+R*Math.cos(a1)} ${150+R*Math.sin(a1)}L${150+R*Math.cos(a2)} ${150+R*Math.sin(a2)}Z" fill="var(--acs)"/>`}
+  const right=s.pts.map(p=>[150+p[0],p[1]]),left=s.pts.map(p=>[150-p[0],p[1]]).reverse();
+  const poly=right.concat(left).map(p=>p.join(",")).join(" ");
+  const [ex,ey,es]=s.eye;
+  const eyes=[-1,1].map(d=>`<polygon points="${150+d*ex},${ey} ${150+d*(ex+es*1.6)},${ey-es*.5} ${150+d*(ex+es*1.2)},${ey+es*.7}" fill="var(--bg)"/>`).join("");
+  return`<svg viewBox="0 0 300 300" role="img" aria-label="${s.name}のイメージ"><rect width="300" height="300" fill="none"/>${rayS}${s.fun?`<circle cx="150" cy="150" r="96" fill="var(--card)" stroke="var(--ac)" stroke-width="6"/><text x="150" y="150" text-anchor="middle" dominant-baseline="central" font-size="112">${s.fun[0]}</text>`:`<polygon points="${poly}" fill="var(--ink)" stroke="var(--ac)" stroke-width="6" stroke-linejoin="round"/>${eyes}<circle cx="150" cy="${ey+60}" r="${6+s.eye[2]*.4}" fill="var(--ac)"/>`}</svg>`;
+}
+
+function radar(s){
+  const C=150,R=88;const pt=(i,k)=>{const a=-Math.PI/2+i*Math.PI/3;return[C+R*k*Math.cos(a),C+R*k*Math.sin(a)]};
+  let g="";
+  [.2,.4,.6,.8,1].forEach(k=>{g+=`<polygon points="${ST.map((_,i)=>pt(i,k).join(",")).join(" ")}" fill="none" stroke="var(--sub)" stroke-width=".7" opacity=".6"/>`});
+  ST.forEach((_,i)=>{const p=pt(i,1);g+=`<line x1="${C}" y1="${C}" x2="${p[0]}" y2="${p[1]}" stroke="var(--sub)" stroke-width=".7" opacity=".6"/>`});
+  const d=s.v.map((x,i)=>pt(i,x/5).join(",")).join(" ");
+  g+=`<polygon points="${d}" fill="var(--ac)" fill-opacity=".45" stroke="var(--ac)" stroke-width="3"/>`;
+  ST.forEach((t,i)=>{const p=pt(i,1.27);g+=`<text x="${p[0]}" y="${p[1]+4}" text-anchor="middle">${t}</text>`});
+  return`<svg class="radar" viewBox="0 0 300 300" role="img" aria-label="能力値のレーダーチャート"><g>${g}</g></svg>`;
+}
+
+function render(e,quiet){
+  const s=make(e.id,e.seed);
+  document.documentElement.style.setProperty("--h",s.hue);
+  const stats=ST.map((t,i)=>`<dt>${t}</dt><dd>${s.disp[i]}</dd>`).join("");
+  const text=`@${s.id} のスタンドは【${s.name}】${s.fun?s.fun[0]:""}［${s.rar}］（${s.type[0]}）\n`+ST.map((t,i)=>t+":"+s.disp[i]).join(" ")+`\n弱点：${s.weak}\n#スタンド発現`;
+  const out=$("#out");
+  out.innerHTML=`<div class="hero pop"><span class="sfx" aria-hidden="true">ゴゴゴゴ</span>${emblem(s)}<div><p class="owner">@${s.id} のスタンド</p><h2 class="name">${s.name}</h2><span class="rar" data-r="${s.rar}">${RS[s.rar]} ${s.rar}</span><span class="tag">${s.type[0]}</span><p style="margin-top:10px">${s.type[1]}</p><p style="margin:6px 0 0;color:var(--sub);font-size:.9rem">${s.note}</p></div></div>
+<div class="row"><div class="box"><h2>能力値</h2><dl class="stats">${stats}</dl></div><div class="box">${radar(s)}</div>
+<div class="box wide"><h2>能力</h2><p>${s.ability}</p></div>
+<div class="box wide"><h2>ビジョン</h2><p>${s.look}</p></div>
+<div class="box"><h2>弱点</h2><p>${s.weak}。</p></div><div class="box"><h2>決めゼリフ</h2><p>${s.quote}</p></div></div>
+<div class="actions"><a target="_blank" rel="noopener" href="https://x.com/intent/tweet?text=${encodeURIComponent(text)}">Xで共有する</a><button id="copy" type="button">結果をコピー</button></div>`;
+  out.hidden=false;
+  $("#copy").onclick=async e=>{try{await navigator.clipboard.writeText(text);e.target.textContent="コピーしました"}catch(_){e.target.textContent="コピーできませんでした"}};
+  hist(e);
+  if(!quiet)out.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
+}
+let timer=null;
+function show(){
+  const raw=$("#id").value.trim().replace(/^@/,"");
+  const err=$("#err");
+  if(!/^[A-Za-z0-9_]{1,15}$/.test(raw)){err.textContent="IDは半角英数字とアンダースコアで、15文字までです。";return}
+  err.textContent="";
+  if(left()<=0){err.textContent="今日の発現は終了しました。次は0時以降にどうぞ。";return}
+  if(timer)return;
+  const e=pick(raw);
+  const g=$("#gogo"),t=g.querySelector(".big");
+  g.querySelector(".who").textContent="@"+raw;
+  document.documentElement.style.setProperty("--h",make(e.id,e.seed).hue);
+  $("#out").hidden=true;
+  g.hidden=false;
+  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let n=calm?7:1;
+  t.textContent="ゴ".repeat(n)+(calm?"…":"");
+  const fin=()=>{clearInterval(iv);clearTimeout(timer);timer=null;g.hidden=true;commit(e);render(e)};
+  const iv=setInterval(()=>{if(n<7){n++;t.textContent="ゴ".repeat(n)}else t.textContent="ゴ".repeat(7)+"…"},300);
+  timer=setTimeout(fin,calm?2000:2800);
+  g.onclick=fin;
+}
+const MAX=3,RS={"ノーマル":"★","レア":"★★","超レア":"★★★","大ハズレ":"☆"};
+const today=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+let mem=null;
+function load(){let d=null;try{d=JSON.parse(localStorage.getItem("stand-day"))}catch(_){}
+  if(!d&&mem)d=mem;
+  if(!d||d.day!==today()||!Array.isArray(d.list))d={day:today(),list:[]};return d}
+function save(d){mem=d;try{localStorage.setItem("stand-day",JSON.stringify(d))}catch(_){}}
+const left=()=>MAX-load().list.length;
+function pick(id){
+  const d=load(),nv=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
+  let e={id,seed:nv()};
+  if(d.list.length===MAX-1&&d.list.every(x=>make(x.id,x.seed).rar==="ノーマル")){
+    for(let i=0;i<300&&make(e.id,e.seed).rar==="ノーマル";i++)e={id,seed:nv()}}
+  return e}
+function commit(e){const d=load();d.list.push(e);save(d);ui()}
+function ui(){const n=left(),b=$("#go");b.textContent=n>0?`発現させる（今日はあと${n}回）`:"今日の発現は終了";b.disabled=n<=0}
+function hist(cur){const d=load(),h=$("#hist");
+  if(!d.list.length){h.innerHTML="";return}
+  h.innerHTML="<h2>今日の発現</h2><div class=\"chips\">"+d.list.map((x,i)=>{const s=make(x.id,x.seed);return `<button type="button" class="chip" data-i="${i}" aria-pressed="${x.seed===cur.seed}"><span>${s.fun?s.fun[0]+" ":""}${s.name}</span><small>${RS[s.rar]} ${s.rar}</small></button>`}).join("")+"</div>";
+  h.querySelectorAll(".chip").forEach(c=>c.onclick=()=>render(d.list[c.dataset.i]))}
+$("#go").onclick=show;
+{const d=load();if(d.list.length){const x=d.list[d.list.length-1];$("#id").value=x.id;render(x,true)}ui()}
+$("#id").addEventListener("keydown",e=>{if(e.key==="Enter")show()});
+</script>
+</body>
+</html>
